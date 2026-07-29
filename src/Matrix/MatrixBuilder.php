@@ -76,6 +76,9 @@ class MatrixBuilder {
       if (empty($matrix['php-versions'])) {
         $matrix['php-versions'] = ['CIVICARROT_PHP_SENSIBLE'];
       }
+      if (empty($matrix['cms'])) {
+        $matrix['cms'] = 'drupal';
+      }
       if (empty($matrix['drupal'])) {
         $matrix['drupal'] = ['CIVICARROT_DRUPAL_PRIOR'];
       }
