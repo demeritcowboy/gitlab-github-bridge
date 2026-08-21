@@ -74,11 +74,15 @@ class WorkflowController extends ControllerBase {
   /**
    * Process the request body from a merge request webhook on gitlab
    * @param string $type Either all, plain, or mink.
+   * @param string $workflowrepo alternate repo, use ':' for a slash
    * @param \Symfony\Component\HttpFoundation\Request $request
    * @return \Symfony\Component\HttpFoundation\JsonResponse
    *   It's always "status":"Ok"
    */
-  public function run($type, Request $request): JsonResponse {
+  public function run($type, $workflowrepo, Request $request): JsonResponse {
+    // drupal url parameter silliness
+    $workflowrepo = str_replace(':', '/', $workflowrepo);
+
     $request_body = json_decode(file_get_contents('php://input'), TRUE);
 
     $email = !empty($request_body['user']['email']) ? $request_body['user']['email'] : NULL;
@@ -128,7 +132,7 @@ class WorkflowController extends ControllerBase {
       $curl_params = [
         CURLOPT_RETURNTRANSFER => 1,
         CURLOPT_HEADER => FALSE,
-        CURLOPT_URL => 'https://api.github.com/repos/semperit/CiviCARROT/actions/workflows/main.yml/dispatches',
+        CURLOPT_URL => 'https://api.github.com/repos/' . $workflowrepo . '/actions/workflows/main.yml/dispatches',
         CURLOPT_HTTPHEADER => ['Content-type: application/json', 'Accept: application/vnd.github.v3+json'],
         CURLOPT_USERPWD => $this->config->get('gitlabgithubbridge.username') . ":" . $this->config->get('gitlabgithubbridge.password'),
         CURLOPT_POST => TRUE,
@@ -145,7 +149,7 @@ class WorkflowController extends ControllerBase {
 
       if ($type === 'all' || $type === 'plain') {
         // This is identical to mink it's just a different workflow file.
-        curl_setopt_array($curl, array_replace($curl_params, [CURLOPT_URL => 'https://api.github.com/repos/semperit/CiviCARROT/actions/workflows/vanilla.yml/dispatches']));
+        curl_setopt_array($curl, array_replace($curl_params, [CURLOPT_URL => 'https://api.github.com/repos/' . $workflowrepo . '/actions/workflows/vanilla.yml/dispatches']));
         $exec_result = curl_exec($curl);
         if ($exec_result === FALSE) {
           $this->logger->debug("curlerr: " . curl_error($curl));

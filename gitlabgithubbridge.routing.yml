@@ -1,8 +1,9 @@
 gitlabgithubbridge.triggerworkflow:
-  path: '/gitlabgithubbridge/{type}'
+  path: '/gitlabgithubbridge/{type}/{workflowrepo}'
   defaults:
     _controller: '\Drupal\gitlabgithubbridge\Controller\WorkflowController::run'
     _title: 'Gitlab Github Bridge'
+    workflowrepo: 'semperit/CiviCARROT'
   requirements:
     _custom_access: '\Drupal\gitlabgithubbridge\Controller\WorkflowController::checkAccess'
 gitlabgithubbridge.settings:
