@@ -62,6 +62,8 @@ class MatrixBuilder {
       case self::PERIODIC:
         return $carrotjson === FALSE ? '' : $this->replaceCarrotVars($carrotjson);
     }
+
+    return '';
   }
 
   /**
